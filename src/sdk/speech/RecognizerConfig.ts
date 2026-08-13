@@ -1,15 +1,29 @@
 
+/** Speech recognition mode, which determines the endpoint and timeout behaviour. */
 export enum RecognitionMode {
+    /** Short-form commands and queries (8 s activity timeout). */
     Interactive,
+    /** Multi-turn conversation (25 s activity timeout). */
     Conversation,
+    /** Long-form dictation (25 s activity timeout). */
     Dictation,
 }
 
+/** Desired format for speech recognition results returned by the service. */
 export enum SpeechResultFormat {
+    /** Returns a single best result with display text only. */
     Simple,
+    /** Returns an N-Best list with confidence scores and multiple text representations. */
     Detailed,
 }
 
+/**
+ * Holds the configuration parameters for a speech recognition session.
+ *
+ * Encapsulates the recognition mode, language, result format, platform
+ * context (OS/device metadata), and the inactivity timeout derived from
+ * the chosen recognition mode.
+ */
 export class RecognizerConfig {
     private recognitionMode: RecognitionMode = RecognitionMode.Interactive;
     private language: string;
@@ -17,6 +31,12 @@ export class RecognizerConfig {
     private speechConfig: SpeechConfig;
     private recognitionActivityTimeout: number;
 
+    /**
+     * @param platformConfig - OS and device context sent to the service. Falls back to empty context when `null`.
+     * @param recognitionMode - Recognition mode (default: Interactive).
+     * @param language - BCP-47 language tag (default: `"en-us"`).
+     * @param format - Desired result format (default: Simple).
+     */
     constructor(
         platformConfig: SpeechConfig,
         recognitionMode: RecognitionMode = RecognitionMode.Interactive,
@@ -26,6 +46,8 @@ export class RecognizerConfig {
         this.recognitionMode = recognitionMode;
         this.language = language;
         this.format = format;
+        // Interactive mode uses a shorter timeout (8 s) since utterances are brief;
+        // Conversation/Dictation modes allow longer pauses (25 s).
         this.recognitionActivityTimeout = recognitionMode === RecognitionMode.Interactive ? 8000 : 25000;
     }
 
@@ -54,6 +76,10 @@ export class RecognizerConfig {
     }
 }
 
+/**
+ * Wraps the platform {@link Context} and provides JSON serialization for
+ * the `speech.config` message sent to the Cognitive Services endpoint.
+ */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechConfig {
     private context: Context;
@@ -62,9 +88,14 @@ export class SpeechConfig {
         this.context = context;
     }
 
+    /**
+     * Serializes this config to JSON with camelCase property names, matching
+     * the format expected by the Cognitive Services speech websocket protocol.
+     */
     public Serialize = (): string => {
         return JSON.stringify(this, (key: any, value: any): any => {
         if (value && typeof value === "object") {
+            // Convert PascalCase property names to camelCase for the wire format.
             const replacement: any = {};
             for (const k in value) {
                 if (Object.hasOwnProperty.call(value, k)) {
@@ -83,6 +114,7 @@ export class SpeechConfig {
 
 }
 
+/** Platform context (OS, device, SDK version) included in the `speech.config` payload. */
 // tslint:disable-next-line:max-classes-per-file
 export class Context {
     private system: System;
@@ -121,6 +153,7 @@ export class System {
     }
 }
 
+/** Describes the operating system / user-agent platform. */
 // tslint:disable-next-line:max-classes-per-file
 export class OS {
 
@@ -147,6 +180,7 @@ export class OS {
     }
 }
 
+/** Describes the client device (manufacturer, model, version). */
 // tslint:disable-next-line:max-classes-per-file
 export class Device {
 

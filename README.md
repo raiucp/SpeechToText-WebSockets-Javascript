@@ -1,5 +1,30 @@
 [![npm version](https://badge.fury.io/js/microsoft-speech-browser-sdk.svg)](https://www.npmjs.com/package/microsoft-speech-browser-sdk)
 
+# Microsoft Speech Browser SDK
+
+A JavaScript/TypeScript SDK for real-time speech-to-text using Microsoft Cognitive Services via WebSockets. It captures audio from a browser microphone or WAV file, streams it to the Bing Speech API, and delivers recognition results through an event-driven callback interface.
+
+## Features
+
+- **Three recognition modes** – Interactive (short commands), Conversation, and Dictation.
+- **Two result formats** – Simple (display text only) or Detailed (N-Best list with confidence scores).
+- **Microphone and file input** – Capture live audio via Web Audio API or stream a local `.wav` file.
+- **Two auth strategies** – Subscription key (`Ocp-Apim-Subscription-Key`) or bearer token.
+- **TypeScript** – Written in TypeScript with declaration files published to npm.
+
+## Architecture overview
+
+```
+src/
+├── common/              Platform-agnostic primitives (promises, streams, events, RIFF encoder)
+├── common.browser/      Browser-specific implementations (mic/file audio, WebSocket transport)
+└── sdk/
+    ├── speech/           Core recognition logic (Recognizer, config, auth, result types)
+    └── speech.browser/   Browser factory functions for creating a Recognizer
+```
+
+The entry point (`Speech.Browser.Sdk.ts`) re-exports all public symbols and attaches a default console logger.
+
 ## Prerequisites
 
 ### Subscribe to the Speech Recognition API, and get a free trial subscription key
@@ -157,6 +182,16 @@ Currently, the TypeScript code in this SDK is compiled using the default module 
 ### Token-based authentication
 
 To use token-based authentication, please launch a local node server, as described [here](https://github.com/Azure-Samples/SpeechToText-WebSockets-Javascript/blob/master/samples/browser/README.md)
+
+## npm scripts
+
+| Script | Description |
+|---|---|
+| `npm run build` | Compile TypeScript to ES5 (output in `distrib/`). |
+| `npm run bundle` | Build + webpack bundle for browser (`distrib/speech.sdk.bundle.js`). |
+| `npm run patchRelease` | Build, bump patch version, commit, and git tag. |
+| `npm run featureRelease` | Build, bump minor version, commit, and git tag. |
+| `npm run majorRelease` | Build, bump major version, commit, and git tag. |
 
 ## Docs
 The SDK is a reference implementation for the speech websocket protocol. Check the [API reference](https://docs.microsoft.com/en-us/azure/cognitive-services/speech/API-reference-rest/bingvoicerecognition#websocket) and [Websocket protocol reference](https://docs.microsoft.com/en-us/azure/cognitive-services/speech/API-reference-rest/websocketprotocol) for more details.

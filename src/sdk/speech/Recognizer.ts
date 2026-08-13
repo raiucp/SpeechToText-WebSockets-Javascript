@@ -47,6 +47,20 @@ import {
     ISpeechStartDetectedResult,
 } from "./SpeechResults";
 
+/**
+ * Core speech recognizer that orchestrates the end-to-end recognition flow:
+ *
+ * 1. Attaches to an audio source and begins reading audio frames.
+ * 2. Authenticates with the Cognitive Services endpoint.
+ * 3. Opens a WebSocket connection and sends `speech.config`, `speech.context`,
+ *    and streaming `audio` messages.
+ * 4. Receives service messages (`turn.start`, `speech.hypothesis`, `speech.phrase`,
+ *    `turn.end`, etc.) and translates them into {@link SpeechRecognitionEvent} callbacks.
+ * 5. Sends telemetry at the end of each recognition turn.
+ *
+ * Use the browser-specific factory functions in `sdk/speech.browser` to instantiate
+ * this class with default microphone or file audio sources.
+ */
 export class Recognizer {
     private authentication: IAuthentication;
     private connectionFactory: IConnectionFactory;
@@ -89,6 +103,18 @@ export class Recognizer {
         return this.audioSource;
     }
 
+    /**
+     * Starts a single recognition session.
+     *
+     * Attaches to the audio source, authenticates, opens the service connection,
+     * and begins the send-audio / receive-message loop. Recognition lifecycle
+     * events are delivered through {@link onEventCallback}.
+     *
+     * @param onEventCallback - Callback invoked for every recognition lifecycle event.
+     * @param speechContextJson - Optional JSON string for additional speech context
+     *                           (e.g. grammars, intent hints) sent in the `speech.context` message.
+     * @returns A promise that resolves to `true` when recognition completes.
+     */
     public Recognize = (onEventCallback: (event: SpeechRecognitionEvent) => void, speechContextJson?: string): Promise<boolean> => {
         const requestSession = new RequestSession(this.audioSource.Id(), onEventCallback);
         requestSession.ListenForServiceTelemetry(this.audioSource.Events);
@@ -133,6 +159,13 @@ export class Recognizer {
             });
     }
 
+    /**
+     * Obtains (or reuses) an authenticated WebSocket connection.
+     *
+     * If an existing connection is available and still connected, it is reused.
+     * Otherwise, a fresh auth token is fetched and a new WebSocket connection is
+     * opened. A 403 response triggers a single retry with a refreshed token.
+     */
     private FetchConnection = (requestSession: RequestSession, isUnAuthorized: boolean = false): Promise<IConnection> => {
         if (this.connectionFetchPromise) {
             if (this.connectionFetchPromise.Result().IsError
@@ -183,6 +216,11 @@ export class Recognizer {
         return this.connectionFetchPromise;
     }
 
+    /**
+     * Recursively reads messages from the WebSocket connection, dispatching each
+     * to the appropriate {@link RequestSession} handler based on the message path.
+     * Returns when a `turn.end` message is received.
+     */
     private ReceiveMessage = (connection: IConnection, requestSession: RequestSession): Promise<boolean> => {
         return connection
             .Read()
@@ -266,6 +304,14 @@ export class Recognizer {
                 telemetryData));
     }
 
+    /**
+     * Streams audio frames from the audio source node to the service connection
+     * in a read-upload cycle. Stops when the stream ends or the service signals
+     * end-of-speech.
+     *
+     * Uses a manually managed {@link Deferred} instead of chained promises to
+     * avoid deep recursion that crashes iOS Safari's stack.
+     */
     private SendAudio = (
         requestId: string,
         connection: IConnection,

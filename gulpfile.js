@@ -1,3 +1,17 @@
+/**
+ * @fileoverview Gulp build pipeline for the Microsoft Speech Browser SDK.
+ *
+ * Tasks:
+ *   build        – Compiles TypeScript to ES5, runs tslint, generates source maps & declarations.
+ *   bundle       – Builds, then bundles with webpack for browser use (outputs speech.sdk.bundle.js).
+ *   patchRelease / featureRelease / majorRelease / preRelease
+ *                – Builds, bumps package.json version, commits, and git-tags.
+ *
+ * Usage:
+ *   npm run build   – compile only
+ *   npm run bundle  – compile + webpack bundle
+ */
+
 var gulp = require("gulp");
 var ts = require('gulp-typescript');
 var sourcemaps = require('gulp-sourcemaps');
@@ -58,6 +72,10 @@ gulp.task('featureRelease', ['build'], function() { return BumpVersionTagAndComm
 gulp.task('majorRelease', ['build'], function() { return BumpVersionTagAndCommit('major'); })
 gulp.task('preRelease', ['build'], function() { return BumpVersionTagAndCommit('prerelease'); })
 
+/**
+ * Bumps the npm version, commits the change, and creates a git tag.
+ * @param {string} versionType - One of 'patch', 'minor', 'major', or 'prerelease'.
+ */
 function BumpVersionTagAndCommit(versionType) {
   return gulp.src(['./package.json'])
         // bump the version number

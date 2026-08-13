@@ -1,6 +1,13 @@
 import { RiffPcmEncoder, Stream } from "../common/Exports";
 import { IRecorder } from "./IRecorder";
 
+/**
+ * Records microphone audio using the Web Audio API's `ScriptProcessorNode`.
+ *
+ * Captures raw Float32 audio frames, encodes them as 16-bit PCM via a
+ * {@link RiffPcmEncoder}, and writes the resulting ArrayBuffers to the
+ * provided output {@link Stream}. Targets a 16 kHz output sample rate.
+ */
 export class PcmRecorder implements IRecorder {
     private mediaResources: IMediaResources;
 

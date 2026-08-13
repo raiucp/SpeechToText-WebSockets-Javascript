@@ -14,6 +14,14 @@ import {
 } from "../common/Exports";
 import { WebsocketMessageAdapter } from "./WebsocketMessageAdapter";
 
+/**
+ * Manages a WebSocket connection, delegating to a {@link WebsocketMessageAdapter}
+ * for framing, send/receive, and lifecycle events.
+ *
+ * Query parameters and headers are appended to the URI as query string pairs
+ * (headers are sent as query params because the browser WebSocket API does not
+ * support custom headers on the upgrade request).
+ */
 export class WebsocketConnection implements IConnection {
 
     private uri: string;

@@ -1,5 +1,11 @@
 import { EventType, IEventListener, PlatformEvent } from "../common/Exports";
 
+/**
+ * An {@link IEventListener} that logs SDK events to the browser console.
+ *
+ * Events are filtered by severity: only events at or above the configured
+ * `logLevelFilter` are printed. Defaults to {@link EventType.Warning}.
+ */
 export class ConsoleLoggingListener implements IEventListener<PlatformEvent> {
     private logLevelFilter: EventType;
 
