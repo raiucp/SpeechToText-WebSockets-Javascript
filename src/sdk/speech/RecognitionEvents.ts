@@ -7,6 +7,7 @@ import {
     ISpeechStartDetectedResult,
 } from "./SpeechResults";
 
+/** Base class for all speech recognition lifecycle events. */
 export class SpeechRecognitionEvent extends PlatformEvent {
     private requestId: string;
 
@@ -21,6 +22,7 @@ export class SpeechRecognitionEvent extends PlatformEvent {
     }
 }
 
+/** Base class for recognition events that carry a typed result payload. */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechRecognitionResultEvent<TResult> extends SpeechRecognitionEvent {
     private result: TResult;
@@ -35,6 +37,7 @@ export class SpeechRecognitionResultEvent<TResult> extends SpeechRecognitionEven
     }
 }
 
+/** Emitted when the recognizer is triggered (audio source attached). */
 // tslint:disable-next-line:max-classes-per-file
 export class RecognitionTriggeredEvent extends SpeechRecognitionEvent {
     private audioSourceId: string;
@@ -56,6 +59,7 @@ export class RecognitionTriggeredEvent extends SpeechRecognitionEvent {
     }
 }
 
+/** Emitted when the audio source begins streaming (microphone active). */
 // tslint:disable-next-line:max-classes-per-file
 export class ListeningStartedEvent extends SpeechRecognitionEvent {
     private audioSourceId: string;
@@ -76,6 +80,7 @@ export class ListeningStartedEvent extends SpeechRecognitionEvent {
     }
 }
 
+/** Emitted while connecting to the speech service (auth + WebSocket open). */
 // tslint:disable-next-line:max-classes-per-file
 export class ConnectingToServiceEvent extends SpeechRecognitionEvent {
     private authFetchEventid: string;
@@ -96,6 +101,7 @@ export class ConnectingToServiceEvent extends SpeechRecognitionEvent {
     }
 }
 
+/** Emitted after a successful connection to the speech service. */
 // tslint:disable-next-line:max-classes-per-file
 export class RecognitionStartedEvent extends SpeechRecognitionEvent {
     private audioSourceId: string;
@@ -129,6 +135,7 @@ export class RecognitionStartedEvent extends SpeechRecognitionEvent {
     }
 }
 
+/** Emitted when the service detects the start of speech in the audio stream. */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechStartDetectedEvent extends SpeechRecognitionResultEvent<ISpeechStartDetectedResult> {
     constructor(requestId: string, result: ISpeechStartDetectedResult) {
@@ -136,6 +143,7 @@ export class SpeechStartDetectedEvent extends SpeechRecognitionResultEvent<ISpee
     }
 }
 
+/** Emitted for each interim hypothesis during recognition. */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechHypothesisEvent extends SpeechRecognitionResultEvent<ISpeechFragment> {
     constructor(requestId: string, result: ISpeechFragment) {
@@ -143,6 +151,7 @@ export class SpeechHypothesisEvent extends SpeechRecognitionResultEvent<ISpeechF
     }
 }
 
+/** Emitted for speech fragments in continuous recognition modes. */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechFragmentEvent extends SpeechRecognitionResultEvent<ISpeechFragment> {
     constructor(requestId: string, result: ISpeechFragment) {
@@ -150,6 +159,7 @@ export class SpeechFragmentEvent extends SpeechRecognitionResultEvent<ISpeechFra
     }
 }
 
+/** Emitted when the service detects the end of speech. */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechEndDetectedEvent extends SpeechRecognitionResultEvent<ISpeechEndDetectedResult> {
     constructor(requestId: string, result: ISpeechEndDetectedResult) {
@@ -157,6 +167,7 @@ export class SpeechEndDetectedEvent extends SpeechRecognitionResultEvent<ISpeech
     }
 }
 
+/** Emitted with the final result in {@link SpeechResultFormat.Simple} mode. */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechSimplePhraseEvent extends SpeechRecognitionResultEvent<ISimpleSpeechPhrase> {
     constructor(requestId: string, result: ISimpleSpeechPhrase) {
@@ -164,6 +175,7 @@ export class SpeechSimplePhraseEvent extends SpeechRecognitionResultEvent<ISimpl
     }
 }
 
+/** Emitted with the final result in {@link SpeechResultFormat.Detailed} mode. */
 // tslint:disable-next-line:max-classes-per-file
 export class SpeechDetailedPhraseEvent extends SpeechRecognitionResultEvent<IDetailedSpeechPhrase> {
     constructor(requestId: string, result: IDetailedSpeechPhrase) {
@@ -171,6 +183,7 @@ export class SpeechDetailedPhraseEvent extends SpeechRecognitionResultEvent<IDet
     }
 }
 
+/** Indicates why a recognition session ended. */
 export enum RecognitionCompletionStatus {
     Success,
     AudioSourceError,
@@ -184,6 +197,7 @@ export enum RecognitionCompletionStatus {
     UnknownError,
 }
 
+/** Terminal event emitted when the recognition session completes or fails. */
 // tslint:disable-next-line:max-classes-per-file
 export class RecognitionEndedEvent extends SpeechRecognitionEvent {
     private audioSourceId: string;

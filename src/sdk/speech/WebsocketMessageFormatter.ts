@@ -10,8 +10,21 @@ import {
 
 const CRLF: string = "\r\n";
 
+/**
+ * Implements the Cognitive Services speech WebSocket message format.
+ *
+ * **Text messages** use CRLF-delimited headers separated from the body by a
+ * blank line (`\r\n\r\n`).
+ *
+ * **Binary messages** encode the header block length as a 2-byte big-endian
+ * Int16 prefix, followed by the header bytes, then the raw payload.
+ */
 export class WebsocketMessageFormatter implements IWebsocketMessageFormatter {
 
+    /**
+     * Parses a raw WebSocket frame into a structured {@link ConnectionMessage}.
+     * Handles both text and binary message types according to the speech protocol.
+     */
     public ToConnectionMessage = (message: RawWebsocketMessage): Promise<ConnectionMessage> => {
         const deferral = new Deferred<ConnectionMessage>();
 
@@ -68,6 +81,11 @@ export class WebsocketMessageFormatter implements IWebsocketMessageFormatter {
         return deferral.Promise();
     }
 
+    /**
+     * Serializes a {@link ConnectionMessage} into a raw WebSocket frame.
+     * Text messages are emitted as `headers\r\n\r\nbody`; binary messages
+     * use the 2-byte header-length prefix format.
+     */
     public FromConnectionMessage = (message: ConnectionMessage): Promise<RawWebsocketMessage> => {
         const deferral = new Deferred<RawWebsocketMessage>();
 

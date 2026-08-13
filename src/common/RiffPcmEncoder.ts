@@ -1,15 +1,37 @@
 
+/**
+ * Encodes raw Float32 audio frames into 16-bit PCM in RIFF/WAV format.
+ *
+ * Supports optional sample-rate downsampling (averaging) and can prepend a
+ * 44-byte WAV header to the first frame for streaming scenarios where the
+ * total audio length is unknown (header length fields are set to 0).
+ */
 export class RiffPcmEncoder {
 
     private actualSampleRate: number;
     private desiredSampleRate: number;
     private channelCount: number = 1;
 
+    /**
+     * @param actualSampleRate - Sample rate of the incoming Float32 audio (e.g. 44100).
+     * @param desiredSampleRate - Target sample rate for the output PCM (e.g. 16000).
+     */
     public constructor(actualSampleRate: number, desiredSampleRate: number) {
         this.actualSampleRate = actualSampleRate;
         this.desiredSampleRate = desiredSampleRate;
     }
 
+    /**
+     * Encodes a Float32 audio frame into a 16-bit PCM ArrayBuffer.
+     *
+     * When `needHeader` is `true`, prepends a standard 44-byte RIFF/WAV header
+     * (with length fields set to 0, suitable for streaming). Applies sample-rate
+     * downsampling if `desiredSampleRate < actualSampleRate`.
+     *
+     * @param needHeader - Whether to prepend a WAV header (typically `true` for the first frame).
+     * @param actualAudioFrame - Raw Float32 audio samples (values in the range [-1, 1]).
+     * @returns The encoded PCM buffer, or `null` if the downsampled frame is empty.
+     */
     public Encode = (
         needHeader: boolean,
         actualAudioFrame: Float32Array): ArrayBuffer => {
@@ -70,12 +92,14 @@ export class RiffPcmEncoder {
         return buffer;
     }
 
+    /** Writes an ASCII string into a DataView at the given byte offset. */
     private SetString = (view: DataView, offset: number, str: string): void => {
         for (let i = 0; i < str.length; i++) {
             view.setUint8(offset + i, str.charCodeAt(i));
         }
     }
 
+    /** Converts Float32 samples (clamped to [-1, 1]) to signed 16-bit integers. */
     private FloatTo16BitPCM = (view: DataView, offset: number, input: Float32Array): void => {
         for (let i = 0; i < input.length; i++ , offset += 2) {
             const s = Math.max(-1, Math.min(1, input[i]));
@@ -83,6 +107,11 @@ export class RiffPcmEncoder {
         }
     }
 
+    /**
+     * Downsamples an audio frame by averaging source samples within each
+     * destination sample window. Returns the source frame unchanged when
+     * `dstRate >= srcRate` (no upsampling is performed).
+     */
     private DownSampleAudioFrame = (
         srcFrame: Float32Array,
         srcRate: number,

@@ -23,19 +23,25 @@ import {
 
 import { Timer } from "../common.browser/Exports";
 
+/**
+ * Browser audio source that reads audio from a local WAV {@link File} object.
+ *
+ * The file is read in chunks and streamed at approximately real-time speed
+ * to prevent overwhelming the upstream WebSocket connection. Only `.wav`
+ * files up to {@link MAX_SIZE} bytes are accepted.
+ */
 export class FileAudioSource implements IAudioSource {
 
-    // Recommended sample rate (bytes/second).
+    // Recommended sample rate (bytes/second): 16 kHz × 16 bits = 32000 bytes/s.
     private static readonly SAMPLE_RATE: number = 16000 * 2; // 16 kHz * 16 bits
 
-    // We should stream audio at no faster than 2x real-time (i.e., send five chunks
-    // per second, with the chunk size == sample rate in bytes per second * 2 / 5).
+    // Stream at ≤ 2× real-time: 5 chunks/second, chunk size = 2 × (sample rate in bytes/s) / 5.
     private static readonly CHUNK_SIZE: number = FileAudioSource.SAMPLE_RATE * 2 / 5;
 
+    // Minimum interval between chunk uploads (milliseconds).
     private static readonly UPLOAD_INTERVAL: number = 200; // milliseconds
 
-    // 10 seconds of audio in bytes =
-    // sample rate (bytes/second) * 600 (seconds) + 44 (size of the wave header).
+    // Maximum accepted file size: 10 minutes of audio plus the 44-byte WAV header.
     private static readonly MAX_SIZE: number = FileAudioSource.SAMPLE_RATE * 600 + 44;
 
     private streams: IStringDictionary<Stream<ArrayBuffer>> = {};

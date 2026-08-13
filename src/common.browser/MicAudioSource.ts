@@ -30,6 +30,14 @@ interface INavigatorUserMedia extends NavigatorUserMedia {
     msGetUserMedia?: (constraints: MediaStreamConstraints, successCallback: NavigatorUserMediaSuccessCallback, errorCallback: NavigatorUserMediaErrorCallback) => void;
 }
 
+/**
+ * Browser audio source that captures microphone input via the Web Audio API.
+ *
+ * Uses `navigator.getUserMedia` (or `navigator.mediaDevices.getUserMedia`)
+ * to access the microphone, pipes the stream through a {@link IRecorder}
+ * (typically {@link PcmRecorder}), and exposes the recorded chunks as an
+ * {@link IAudioSource}.
+ */
 export class MicAudioSource implements IAudioSource {
 
     private streams: IStringDictionary<Stream<ArrayBuffer>> = {};

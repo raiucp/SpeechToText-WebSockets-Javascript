@@ -18,8 +18,27 @@ import {
 const TestHooksParamName: string = "testhooks";
 const ConnectionIdHeader: string = "X-ConnectionId";
 
+/**
+ * Factory that creates WebSocket connections to the Cognitive Services
+ * speech recognition endpoints.
+ *
+ * Selects the appropriate endpoint URI based on the {@link RecognitionMode}
+ * (Interactive, Conversation, or Dictation) and attaches authentication
+ * headers and query parameters.
+ *
+ * Host and relative URIs can be overridden via {@link Storage.Local} for
+ * testing against alternative endpoints.
+ */
 export class SpeechConnectionFactory implements IConnectionFactory {
 
+    /**
+     * Creates a new WebSocket connection configured for the given recognition
+     * mode, authentication, and optional connection ID.
+     *
+     * @param config - Recognizer configuration (mode, format, language).
+     * @param authInfo - Authentication header name and token value.
+     * @param connectionId - Optional connection ID for correlation; auto-generated if omitted.
+     */
     public Create = (
         config: RecognizerConfig,
         authInfo: AuthInfo,
